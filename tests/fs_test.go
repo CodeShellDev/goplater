@@ -7,15 +7,30 @@ import (
 	"testing"
 
 	"github.com/codeshelldev/goplater/internals/template/context"
-	"github.com/codeshelldev/goplater/internals/template/funcs"
+	gplugin "github.com/codeshelldev/goplater/internals/template/plugin"
 	"github.com/codeshelldev/goplater/pkg/gplt"
-	"github.com/codeshelldev/goplater/pkg/gplt/modules"
-	"github.com/codeshelldev/goplater/pkg/gplt/modules/std"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core/funcs"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core/funcs/resolvers"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/std"
 	"github.com/codeshelldev/goplater/pkg/gplt/utils/testutils"
 )
 
-var tester = testutils.NewTester(std.Collections.Unsafe, std.Collections.Safe)
+var tester = testutils.NewTester(append(
+	append(
+		append(
+			std.Bundle(),
+			std.BundlePriviliged()...
+		),
 
+		gplugin.FuncSet,
+	),
+
+	core.Bundle(
+		funcs.WithResolvers(resolvers.NewHttpResolver()),
+		funcs.WithSandbox(std.Bundle()...),
+	)...
+))
 func newFSTestContext(t *testing.T) (*gplt.Context, string, string) {
 	t.Helper()
 
@@ -59,7 +74,7 @@ func collectFS(t *testing.T, tmpl string, ctx *gplt.Context) testutils.TestRunti
 		t,
 		tmpl,
 		ctx,
-		[]modules.Module{funcs.Module},
+		[]gplt.Plugin{gplugin.FuncSet},
 	)
 }
 
@@ -70,7 +85,7 @@ func expectErrFS(t *testing.T, tmpl string, ctx *gplt.Context, expectErr error) 
 		t,
 		tmpl,
 		ctx,
-		[]modules.Module{funcs.Module},
+		[]gplt.Plugin{gplugin.FuncSet},
 		expectErr,
 	)
 }

@@ -1,0 +1,13 @@
+module github.com/codeshelldev/goplater/pkg/gplt/plugins/ext/html
+
+go 1.26.0
+
+require (
+	github.com/PuerkitoBio/goquery v1.14.0
+	github.com/codeshelldev/goplater/pkg/gplt v0.4.3
+)
+
+require (
+	github.com/andybalholm/cascadia v1.3.5 // indirect
+	golang.org/x/net v0.63.0 // indirect
+)

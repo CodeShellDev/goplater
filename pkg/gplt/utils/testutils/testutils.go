@@ -6,34 +6,27 @@ import (
 	"testing"
 
 	"github.com/codeshelldev/goplater/pkg/gplt"
-	"github.com/codeshelldev/goplater/pkg/gplt/modules"
-	"github.com/codeshelldev/goplater/pkg/gplt/modules/test"
-	"github.com/codeshelldev/goplater/pkg/gplt/resolvers"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/test"
 )
 
 type TestRuntime struct {
-	store *test.Store
-	Output string
+	store	*test.TestStore
+	Output	string
 }
 
 type Tester struct {
-	safeModules []modules.Module
-	modules []modules.Module
+	plugins	[]gplt.Plugin
 }
 
-func NewTester(modules []modules.Module, safeModules []modules.Module) Tester {
-	return Tester{modules: modules, safeModules: safeModules}
+func NewTester(plugins []gplt.Plugin) Tester {
+	return Tester{plugins: plugins}
 }
 
-func render(tmpl string, ctx *gplt.Context, modules []modules.Module, safeModules []modules.Module, data ...any) (string, *gplt.Runtime, error) {
+func render(tmpl string, ctx *gplt.Context, plugins []gplt.Plugin, data ...any) (string, *gplt.Runtime, error) {
 	e := gplt.NewEngine()
 
-	e.Use(modules...)
-	e.UseSafe(safeModules...)
-
-	e.Use(test.Module)
-
-	e.SetResolver(gplt.NewResolverChain(resolvers.NewHttpResolver()))
+	e.Use(test.FuncSet)
+	e.Use(plugins...)
 
 	rt := e.NewRuntime(gplt.EngineOptions{})
 
@@ -61,10 +54,10 @@ func (tester Tester) Collect(t *testing.T, tmpl string, data ...any) TestRuntime
 	return tester.CollectWithContext(t, tmpl, nil, nil, data...)
 }
 
-func (tester Tester) CollectWithContext(t *testing.T, tmpl string, ctx *gplt.Context, modules []modules.Module, data ...any) TestRuntime {
+func (tester Tester) CollectWithContext(t *testing.T, tmpl string, ctx *gplt.Context, plugins []gplt.Plugin, data ...any) TestRuntime {
 	t.Helper()
 
-	output, rt, err := render(tmpl, ctx, tester.modules, append(tester.safeModules, modules...), data...)
+	output, rt, err := render(tmpl, ctx, append(tester.plugins, plugins...), data...)
 	if err != nil {
 		t.Fatalf("unexpected error: %v\ntemplate: %s", err, tmpl)
 	}
@@ -83,10 +76,10 @@ func (tester Tester) ExpectErr(t *testing.T, tmpl string, expectedErr error) Tes
 	return tester.ExpectErrWithContext(t, tmpl, nil, nil, expectedErr)
 }
 
-func (tester Tester) ExpectErrWithContext(t *testing.T, tmpl string, ctx *gplt.Context, modules []modules.Module, expectedErr error) TestRuntime {
+func (tester Tester) ExpectErrWithContext(t *testing.T, tmpl string, ctx *gplt.Context, plugins []gplt.Plugin, expectedErr error) TestRuntime {
 	t.Helper()
 
-	output, _, err := render(tmpl, ctx, tester.modules, append(tester.safeModules, modules...), nil)
+	output, _, err := render(tmpl, ctx, append(tester.plugins, plugins...), nil)
 
 	if err == nil {
 		t.Fatalf("returned no errors, expected: %v", expectedErr)
@@ -128,7 +121,7 @@ func (trt TestRuntime) Unexpect(t *testing.T, label string) {
 		return
 	}
 
-	exists := trt.store.Has(label)
+	_, exists := trt.store.TryGet(label)
 
 	if exists {
 		t.Errorf("unexpected label %q exists", label)
