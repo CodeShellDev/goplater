@@ -9,6 +9,7 @@ import (
 	"github.com/codeshelldev/goplater/internals/template/context"
 	gplugin "github.com/codeshelldev/goplater/internals/template/plugin"
 	"github.com/codeshelldev/goplater/pkg/gplt"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core"
 	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core/funcs"
 	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core/funcs/resolvers"
 	"github.com/codeshelldev/goplater/pkg/gplt/plugins/std"
@@ -17,16 +18,19 @@ import (
 
 var tester = testutils.NewTester(append(
 	append(
-		std.Bundles.Standard, 
-		std.Bundles.Privileged...
-	),
-	
-	funcs.New(
-		funcs.WithResolvers(resolvers.NewHttpResolver()),
-		funcs.WithSandbox(std.Bundles.Standard...),
-	),
-))
+		append(
+			std.Bundle(),
+			std.BundlePriviliged()...
+		),
 
+		gplugin.FuncSet,
+	),
+
+	core.Bundle(
+		funcs.WithResolvers(resolvers.NewHttpResolver()),
+		funcs.WithSandbox(std.Bundle()...),
+	)...
+))
 func newFSTestContext(t *testing.T) (*gplt.Context, string, string) {
 	t.Helper()
 
