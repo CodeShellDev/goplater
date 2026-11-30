@@ -38,13 +38,6 @@ func (c *Context) Delete(name ContextKey) {
 	delete(c.values, name)
 }
 
-const InputContextKey ContextKey = "templateInput"
-
-type TemplateInputContext struct {
-	Data any
-	Body string
-}
-
 func DeepCopyContextMap(src map[ContextKey]any, dst map[ContextKey]any) map[ContextKey]any {
 	if src == nil {
 		return nil

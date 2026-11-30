@@ -3,45 +3,23 @@ package gplt
 import (
 	"text/template"
 
-	"github.com/codeshelldev/goplater/pkg/gplt/modules"
 	"github.com/codeshelldev/goplater/pkg/gplt/types"
 )
 
 type Engine struct {
-	modules			[]modules.Module
-	safeModules		[]modules.Module // modules that are safe to be called from imported resources
-	resolver		*ResolverChain
+	plugins		[]Plugin
+	preparers	[]Preparer
+	ids			map[string]struct{}
 }
 
 type EngineOptions struct {
-	Delims			types.Delims
+	Delims		types.Delims
 	ProcessFunc	func(tmpl *template.Template) error
 	ParseFunc	func(body string, tmpl *template.Template) (string, error)
 }
 
 func NewEngine() *Engine { 
 	return &Engine{} 
-}
-
-func (e *Engine) Use(m ...modules.Module) { 
-	e.modules = append(e.modules, m...) 
-}
-
-func (e *Engine) GetModules() []modules.Module { 
-	return modules.UniqueModules(e.modules) 
-}
-
-func (e *Engine) UseSafe(m ...modules.Module) { 
-	e.safeModules = append(e.safeModules, m...) 
-}
-
-func (e *Engine) GetSafeModules() []modules.Module { 
-	return modules.UniqueModules(e.safeModules) 
-}
-
-
-func (e *Engine) SetResolver(r *ResolverChain) {
-	e.resolver = r
 }
 
 func (e *Engine) NewTemplate(name string, delims types.Delims) *template.Template {
@@ -52,8 +30,12 @@ func (e *Engine) NewTemplate(name string, delims types.Delims) *template.Templat
 	return t
 }
 
+func (e *Engine) Plugins() []Plugin {
+	return e.plugins
+}
+
 func (e *Engine) NewRuntime(options EngineOptions) *Runtime {
-	return &Runtime{engine: e, engineOptions: options, store: map[string]StoreContainer{}}
+	return newRuntime(e, options)
 }
 
 func (e *Engine) Execute(name, body string, data any, options EngineOptions, ctx *Context) (string, error) {

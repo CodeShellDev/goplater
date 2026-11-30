@@ -80,7 +80,7 @@
 +{{ end }}
 
 +{{ define "parseFuncDeclarations(content)" }}
-    +{{ $pattern := `(?ms)((?:^[ \t]*//[^\r\n]*(?:\r?\n|$))+)[ \t]*var[ \t]+[a-zA-Z_][a-zA-Z0-9_]*[ \t]*=[ \t]*modules\.NewFunc\([ \t]*"([a-zA-Z_][a-zA-Z0-9_]*)"[ \t]*,[^)]*\)` }}
+    +{{ $pattern := `(?ms)((?:^[ \t]*//[^\r\n]*(?:\r?\n|$))+)[ \t]*var[ \t]+[a-zA-Z_][a-zA-Z0-9_]*[ \t]*=[ \t]*plugins\.NewFunc\([ \t]*"([a-zA-Z_][a-zA-Z0-9_]*)"[ \t]*,[^)]*\)` }}
     +{{ $matches := regexFindGroups $pattern .content }}
     +{{ $entries := list }}
     +{{ range $match := $matches }}

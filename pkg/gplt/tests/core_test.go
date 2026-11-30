@@ -3,7 +3,7 @@ package tests
 import (
 	"testing"
 
-	"github.com/codeshelldev/goplater/pkg/gplt/modules/core"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core/funcs"
 )
 
 func TestGlobals(t *testing.T) {
@@ -114,5 +114,5 @@ func TestReturns(t *testing.T) {
 
 	tmpl = `{{ return "naughty return" }}`
 
-	tester.ExpectErr(t, tmpl, core.OutsideFuncErr)
+	tester.ExpectErr(t, tmpl, funcs.OutsideFuncErr)
 }

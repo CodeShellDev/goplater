@@ -2,13 +2,15 @@ package template
 
 import (
 	"github.com/codeshelldev/goplater/internals/template/context"
-	"github.com/codeshelldev/goplater/internals/template/funcs"
+	gplugin "github.com/codeshelldev/goplater/internals/template/plugin"
 	"github.com/codeshelldev/goplater/pkg/gplt"
-	"github.com/codeshelldev/goplater/pkg/gplt/modules/ext/html"
-	"github.com/codeshelldev/goplater/pkg/gplt/modules/ext/markdown"
-	"github.com/codeshelldev/goplater/pkg/gplt/modules/ext/yaml"
-	"github.com/codeshelldev/goplater/pkg/gplt/modules/std"
-	"github.com/codeshelldev/goplater/pkg/gplt/resolvers"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core/funcs"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core/funcs/resolvers"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/ext/html"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/ext/markdown"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/ext/yaml"
+	"github.com/codeshelldev/goplater/pkg/gplt/plugins/std"
 )
 
 // share resolver for shared cache
@@ -25,19 +27,19 @@ func Render(content string, tmplContext *context.TemplateContext) (string, error
 func templateStr(input string, tmplContext *context.TemplateContext) (string, error) {
 	e := gplt.NewEngine()
 
-	e.Use(funcs.Module)
-	e.Use(yaml.Module, html.Module, markdown.Module)
+	e.Use(gplugin.FuncSet)
+	e.Use(yaml.FuncSet, html.FuncSet, markdown.FuncSet)
 
-	e.Use(std.Collections.Unsafe...)
-	e.UseSafe(std.Collections.Safe...)
-	
-	e.SetResolver(
-		gplt.NewResolverChain(
-			funcs.NewFsResolver(),
-			httpResolver,
-		),
+	e.Use(std.Bundle()...)
+	e.Use(std.BundlePriviliged()...)
+
+	e.Use(
+		core.Bundle(
+			funcs.WithResolvers(gplugin.NewFsResolver(), httpResolver),
+			funcs.WithSandbox(std.Bundle()...),
+		)...,
 	)
-
+	
 	ctx := &gplt.Context{}
 	ctx.Set(context.TemplateContextKey, tmplContext)
 

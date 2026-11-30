@@ -10,7 +10,7 @@
 +{{ import "terminal" "./terminal" }}
 
 # library commands
-+{{ $intCmds := call "commands.renderCommandDocs" "internals/template/funcs" }}
++{{ $intCmds := call "commands.renderCommandDocs" "internals/template/plugin" }}
 +{{ $stdCmds := call "commands.renderCommandDocs" "pkg/gplt/modules/std" }}
 +{{ $extCmds := call "commands.renderCommandDocs" "pkg/gplt/modules/ext" }}
 
