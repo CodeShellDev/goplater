@@ -28,7 +28,7 @@ func Bundle() []gplt.Plugin {
 	}
 }
 
-func BundlePriviliged() []gplt.Plugin {
+func BundlePrivileged() []gplt.Plugin {
 	return []gplt.Plugin{
 		http.FuncSet,
 	}
