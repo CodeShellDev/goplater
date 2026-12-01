@@ -2,6 +2,10 @@
 # The following comment will appear as empty,
 # because it has already been consumed and processed by Goplater
 
+# misc
++{{ $gplt := `<img width="48" src="./images/goplater_gplt.png" style="vertical-align: middle">` }}
++{{ $gplugin := `<img width="64" src="./images/goplater_gplugin.png" style="vertical-align: middle">` }}
+
 # imports
 +{{ import "commands" "./commands" }}
 +{{ import "contents" "./contents" }}
@@ -11,10 +15,11 @@
 
 # library commands
 +{{ $intCmds := call "commands.renderCommandDocs" "internals/template/plugin" }}
-+{{ $stdCmds := call "commands.renderCommandDocs" "pkg/gplt/modules/std" }}
-+{{ $extCmds := call "commands.renderCommandDocs" "pkg/gplt/modules/ext" }}
++{{ $stdCmds := call "commands.renderCommandDocs" "pkg/gplt/plugins/std" }}
++{{ $coreCmds := call "commands.renderCommandDocs" "pkg/gplt/plugins/core" }}
++{{ $extCmds := call "commands.renderCommandDocs" "pkg/gplt/plugins/ext" }}
 
-+{{ $cmds := concat $intCmds $stdCmds $extCmds }}
++{{ $cmds := concat $intCmds $coreCmds $stdCmds $extCmds }}
 
 +{{ $cmdContents := call "contents.indentTabs" (call "contents.renderContentSection" $cmds 3) 1 }}
 -->
@@ -99,8 +104,8 @@ Need help? Come join our [Matrix Server](https://matrix.to/#/#codeshelldev.oss.g
 - **Batteries included.** Read and write files, fetch URLs, work with JSON, YAML, HTML and Markdown, run regex and string operations. See the [Standard Library](#standard-library).
 - **Write your own functions, inside the template.** Define them with `define`, call them with `call`. Arguments and return values included.
 - **Share and import functions.** Put your functions in a file, import them from disk or from a URL and reuse them everywhere.
-- **Not just a CLI.** The engine behind it, `gplt`, is a separate library you can embed in your own Go program.
-- **Modular.** The library is split into independent modules. Load only what you need. Or let the CLI load them all.
+- **Not just a CLI.** The engine behind it, +{{ $gplt }}, is a separate library you can embed in your own Go program.
+- **Modular.** The library is split into independent plugins. Load only what you need. Or let the CLI load them all.
 - **Automated.** Use the [GitHub Action and Bot](https://github.com/CodeShellDev/goplater-action) to render templates and automate pull requests. See [Automation](#automate-with-github-actions).
 
 ## Getting Started
@@ -217,8 +222,8 @@ Goplater stops at the first error. Use `--ignore-errors` to report it and keep g
 
 ### Use the engine instead
 
-`gplt`, Goplater's underlying templating engine, is not tied to the CLI.
-Load the modules you want and embed templating in your own Go application.
++{{ $gplt }}, Goplater's underlying templating engine, is not tied to the CLI.
+Load the plugins you want and embed templating in your own Go application.
 Browse the packages on [pkg.go.dev](https://pkg.go.dev/github.com/CodeShellDev/goplater/pkg/gplt).
 
 ## Automate with GitHub Actions
@@ -232,26 +237,26 @@ We use [Goplater Bot](https://github.com/CodeShellDev/goplater-action/blob/main/
 
 ## Standard Library
 
-The `gplt` engine includes a large and growing selection of built-in functions for use in your templates.
-Every module is independent, load all of them or only the ones you need.
+The +{{ $gplt }} engine includes a large and growing selection of built-in functions for use in your templates.
+Every plugin is independent, load all of them or only the ones you need.
 
-Goplater ships with all implemented modules in addition to `fs`-specific and cli dependent functions.
+Goplater ships with all implemented plugins in addition to `fs`-specific and cli dependent functions.
 
-| Module                        | Use it for                                         |
-| ----------------------------- | -------------------------------------------------- |
-| `fs`                          | Reading, writing and walking files and directories |
-| `outputto`                    | Choosing the output path from inside a template    |
-| `strings`, `regex`            | Trimming, splitting, replacing, matching           |
-| `json`, `yaml`                | Decoding and encoding structured data              |
-| `html`, `markdown`            | Querying and editing documents                     |
-| `http`                        | Fetching remote resources                          |
-| `math`                        | Operators and number helpers                       |
-| `container`                   | Maps and slices                                    |
-| `base64`, `conversion`        | Encoding and type conversion                       |
-| `import`, `return`, `globals` | Sharing functions and passing values around        |
-| `debug`                       | Printing while you develop                         |
+| Plugin                                                                           | Use it for                                         |
+| -------------------------------------------------------------------------------- | -------------------------------------------------- |
+| +{{ $gplugin }} [`fs`](#fs)                                                      | Reading, writing and walking files and directories |
+| +{{ $gplugin }} [`outputto`](#outputto)                                          | Choosing the output path from inside a template    |
+| [`strings`](#strings), [`regex`](#regex)                                         | Trimming, splitting, replacing, matching           |
+| [`json`](#json), [`yaml`](#yaml)                                                 | Decoding and encoding structured data              |
+| [`html`](#html), [`markdown`](#markdown)                                         | Querying and editing documents                     |
+| [`http`](#http)                                                                  | Fetching remote resources                          |
+| [`math`](#math)                                                                  | Operators and number helpers                       |
+| [`container`](#container)                                                        | Maps and slices                                    |
+| [`encoding`](#encoding), [`conversion`](#conversion)                             | Encoding and type conversion                       |
+| [`import`](#import), [`call`](#call), [`globals`](#globals), [`return`](#return) | Sharing functions and passing values around        |
+| [`debug`](#debug)                                                                | Printing while you develop                         |
 
-Need something that is not there? Add your own with a custom module or your own Goplater function file and share it.
+Need something that is not there? Add your own with a custom plugin or your own Goplater function file and share it.
 
 +{{ $cmds }}
 
