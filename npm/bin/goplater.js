@@ -32,9 +32,9 @@ try {
 	binaryPath = require.resolve(`${packageName}/bin/${binaryName}`)
 } catch {
 	console.error(
-		`Could not find the GoPlater binary for ${platform}/${arch}.\n` +
-			`Expected package: ${packageName}\n` +
-			"Try reinstalling @codeshelldev/goplater.",
+		`Could not find the Goplater binary for ${platform}/${arch}.\n` +
+		`Expected package: ${packageName}\n` +
+		"Try reinstalling @codeshelldev/goplater.",
 	)
 	process.exit(1)
 }
