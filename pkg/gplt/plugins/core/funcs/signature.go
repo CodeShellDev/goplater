@@ -1,6 +1,7 @@
 package funcs
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -112,6 +113,15 @@ func parseSignature(name string) (base string, params []param, ok bool, err erro
 	}
 
 	base = name[:open]
+
+	if base == "" {
+		return "", nil, false, errors.New("empty define name")
+	}
+
+	if strings.ContainsFunc(base, unicode.IsSpace) {
+		return "", nil, false, fmt.Errorf("define name %q must not contain whitespace", base)
+	}
+
 	params, err = splitParams(name[open + 1 : len(name) - 1])
 	if err != nil {
 		return "", nil, false, err
