@@ -5,7 +5,7 @@ import (
 	"github.com/codeshelldev/goplater/pkg/gplt/plugins"
 )
 
-var funcSet = plugins.NewFuncSet(globalSetFunc, globalHasFunc, globalGetFunc)
+var FuncSet = plugins.NewFuncSet(globalSetFunc, globalHasFunc, globalGetFunc)
 
 const globalStoreID = "globalStore"
 
