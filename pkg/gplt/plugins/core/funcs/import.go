@@ -145,12 +145,12 @@ func importModule(rt *gplt.Runtime, ctx *gplt.Context, callerScope, path, aliasO
 		return fmt.Errorf("module %q: resolver returned no alias and none was provided", path)
 	}
 
-	plugins := rt.GetEngine().Plugins()
+	p := rt.GetEngine().Plugins()
 	if !resolver.Trusted() {
-		plugins = state.sandbox
+		p = state.sandbox
 	}
 
-	t, err := rt.NewTemplate("import::" + resolved.Path, ctx, plugins)
+	t, err := rt.NewTemplate("import::" + resolved.Path, ctx, p)
 	if err != nil {
 		return err
 	}
@@ -226,7 +226,7 @@ func onlyWhitespace(node *parse.ListNode) error {
 		tn, ok := n.(*parse.TextNode)
 
 		if !ok {
-			return fmt.Errorf("found %q node", node)
+			return fmt.Errorf("found %q node", node.String())
 		}
 
 		if strings.TrimSpace(string(tn.Text)) != "" {

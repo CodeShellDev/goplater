@@ -20,7 +20,7 @@ var tester = testutils.NewTester(append(
 	append(
 		append(
 			std.Bundle(),
-			std.BundlePriviliged()...
+			std.BundlePrivileged()...
 		),
 
 		gplugin.FuncSet,

@@ -11,7 +11,7 @@ import (
 var tester = testutils.NewTester(append(
 	append(
 		std.Bundle(), 
-		std.BundlePriviliged()...
+		std.BundlePrivileged()...
 	),
 
 	core.Bundle(

@@ -31,7 +31,7 @@ func templateStr(input string, tmplContext *context.TemplateContext) (string, er
 	e.Use(yaml.FuncSet, html.FuncSet, markdown.FuncSet)
 
 	e.Use(std.Bundle()...)
-	e.Use(std.BundlePriviliged()...)
+	e.Use(std.BundlePrivileged()...)
 
 	e.Use(
 		core.Bundle(

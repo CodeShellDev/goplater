@@ -9,10 +9,6 @@ import (
 
 const pluginID = "funcs"
 
-type FuncOutputStore struct { 
-	outputs map[string][]any 
-}
-
 type FuncsPlugin struct {
 	resolverChain	*resolverChain
 	sandbox			[]gplt.Plugin
@@ -66,13 +62,13 @@ func New(opts ...Option) *FuncsPlugin {
 		opt(p)
 	}
 
-	funcs := slices.Clone(funcFuncs)
+	p.core = plugins.NewFuncSet(funcFuncs...)
+	p.funcSet = p.core
 
-	if p.resolverChain != nil && len(p.resolverChain.resolvers) > 0 {
-		funcs = append(funcs, importFuncs...)
+	if p.hasImports() {
+		p.imports = plugins.NewFuncSet(importFuncs...)
+		p.funcSet = plugins.MergeFuncSets(p.core, p.imports)
 	}
-
-	p.funcSet = plugins.NewFuncSet(funcs...)
 
 	return p
 }
