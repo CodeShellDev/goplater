@@ -56,7 +56,7 @@ func WithResolvers(resolvers ...Resolver) Option {
 }
 
 func New(opts ...Option) *FuncsPlugin {
-	p := &FuncsPlugin{}
+	p := &FuncsPlugin{sandboxImports: true}
 
 	for _, opt := range opts {
 		opt(p)

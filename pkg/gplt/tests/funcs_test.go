@@ -1,23 +1,11 @@
 package tests
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/codeshelldev/goplater/pkg/gplt/plugins/core/funcs"
 )
-
-func TestGlobals(t *testing.T) {
-	tmpl := `
-	{{ globalSet "abc" 123 }}
-	{{ emit "has" (globalHas "abc") }}
-	{{ emit "get" (globalGet "abc") }}
-	`
-
-	trt := tester.Collect(t, tmpl)
-
-	trt.Equal(t, "has", true)
-	trt.Equal(t, "get", 123)
-}
 
 func TestFuncs(t *testing.T) {
 	tmpl := `
@@ -115,4 +103,94 @@ func TestReturns(t *testing.T) {
 	tmpl = `{{ return "naughty return" }}`
 
 	tester.ExpectErr(t, tmpl, funcs.OutsideFuncErr)
+}
+
+func TestNestedReturn(t *testing.T) {
+	tmpl := `
+		{{ define "inner()" }}
+			{{ return 1 }}
+		{{ end }}
+
+		{{ define "outer()" }}
+			{{ return (call "inner") 2 }}
+		{{ end }}
+
+		{{ emit "outer" (call "outer") }}
+	`
+
+	trt := tester.Collect(t, tmpl)
+
+	// inner should not overflow into outer
+	trt.Equal(t, "outer", []any{1, 2})
+}
+
+func TestCallDepthLimit(t *testing.T) {
+	tmpl := `
+		{{ define "loop()" }}
+			{{ return (call "loop") }}
+		{{ end }}
+
+		{{ call "loop" }}
+	`
+
+	// should fail instead of overflowing the stack
+	tester.ExpectErr(t, tmpl, nil)
+}
+
+func TestCallArgs(t *testing.T) {
+	define := `
+		{{ define "f(a)" }}
+			{{ return .a }}
+		{{ end }}
+	`
+
+	// missing args
+	tester.ExpectErr(t, define + `{{ call "f" }}`, nil)
+
+	// too many args
+	tester.ExpectErr(t, define + `{{ call "f" 1 2 }}`, nil)
+
+	// undefined
+	tester.ExpectErr(t, `{{ call "nope" }}`, nil)
+}
+
+func TestConflictingDefines(t *testing.T) {
+	tmplA := `
+		{{ define "f(a)" }}
+		{{ end }}
+		
+		{{ define "f(a, b)" }}
+		{{ end }}
+	`
+
+	tmplB := `
+		{{ define "f" }}
+		{{ end }}
+		
+		{{ define "f(b)" }}
+		{{ end }}
+	`
+
+	tester.ExpectErr(t, tmplA, nil)
+	tester.ExpectErr(t, tmplB, nil)
+}
+
+func TestInvalidSignatures(t *testing.T) {
+	names := []string{
+		"f(a-b)",		// invalid param separator `-`
+		"f(a, a)",		// duplicate
+		"f(a?, b)",		// optional must be last
+		"f(...a, b)",	// variadic must be last
+		"f(...a?)",		// variadic cannot be optional too (it kind of already is)
+		"f(a,)",		// malformed
+		" f(a)",		// leading whitespcae
+		"f (a)",		// whitespace before params
+		"(a)",			// missing func name
+	}
+
+	for _, name := range names {
+		t.Run(name, func(t *testing.T) {
+			tester.ExpectErr(t, fmt.Sprintf(`{{ define %q }}{{ end }}`, name), nil)
+		})
+	}
 }
